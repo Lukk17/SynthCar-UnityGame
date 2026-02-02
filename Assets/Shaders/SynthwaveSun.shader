@@ -11,10 +11,9 @@ Shader "Synthwave/Sun"
     }
     SubShader
     {
-        Tags { "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" }
+        Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry-500" }
         Cull Off
-        ZWrite Off
-        Blend SrcAlpha OneMinusSrcAlpha
+        ZWrite On
 
         Pass
         {
@@ -83,9 +82,8 @@ Shader "Synthwave/Sun"
 
                 // Apply emission intensity for bloom
                 color.rgb *= _EmissionIntensity;
-                color.a = circleMask;
 
-                return color;
+                return half4(color.rgb, 1.0);
             }
             ENDHLSL
         }
