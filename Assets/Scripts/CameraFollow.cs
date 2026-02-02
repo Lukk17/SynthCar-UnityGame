@@ -3,20 +3,30 @@ using UnityEngine;
 public class CameraFollow : MonoBehaviour
 {
     [SerializeField] private Transform target;
-    [SerializeField] private Vector3 offset = new Vector3(0, 2, -5);
-    [SerializeField] private float lookDownAngle = 4f;
+    [SerializeField] private string targetName = "SynthwaveCar";
+    [SerializeField] private Vector3 offset = new Vector3(0, 5, -10);
+    [SerializeField] private float lookDownAngle = 5f;
+
+    void Awake()
+    {
+        // Auto-find target if not assigned
+        if (target == null && !string.IsNullOrEmpty(targetName))
+        {
+            GameObject targetObj = GameObject.Find(targetName);
+            if (targetObj != null)
+                target = targetObj.transform;
+        }
+    }
 
     void LateUpdate()
     {
         if (target == null) return;
 
-        // Follow car with offset (5m behind, 2m above)
+        // Top-down view: 15m above car, 5m behind to see whole car and road ahead
+        // Direct position assignment - no lag at high speeds
         transform.position = target.position + offset;
 
-        // Look slightly down so car appears in the lower third of the frame
-        // With FOV 60, offset Y=2, car center ~Y=0.75:
-        // angle to car = atan(1.25/5) = 14 degrees below horizontal
-        // For car at lower 1/3: camera pitch = 14 - 10 = 4 degrees down
+        // Look down at 45 degrees to see road ahead
         transform.rotation = Quaternion.Euler(lookDownAngle, 0, 0);
     }
 }
