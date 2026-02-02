@@ -2,16 +2,18 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using System.Collections.Generic;
 
+[ExecuteInEditMode]
 public class MountainManager : MonoBehaviour
 {
     [SerializeField] private Transform car;
+    [SerializeField] private string carName = "SynthwaveCar";
     [SerializeField] private Material mountainMaterial;
 
     [Header("Section Layout")]
     [SerializeField] private float sectionLength = 200f;
     [SerializeField] private int sectionsAhead = 5;
     [SerializeField] private int sectionsBehind = 1;
-    [SerializeField] private float roadHalfWidth = 6f;
+    [SerializeField] private float roadHalfWidth = 87f; // Road edge at 12m + 75m gap
 
     [Header("Mountain Geometry")]
     [SerializeField] private float mountainWidth = 60f;
@@ -45,8 +47,17 @@ public class MountainManager : MonoBehaviour
 
     void Start()
     {
+        // Auto-find car if not assigned
+        if (car == null && !string.IsNullOrEmpty(carName))
+        {
+            GameObject carObj = GameObject.Find(carName);
+            if (carObj != null)
+                car = carObj.transform;
+        }
+
         if (car == null)
         {
+            Debug.LogWarning("MountainManager: Car not found, disabling.");
             enabled = false;
             return;
         }
