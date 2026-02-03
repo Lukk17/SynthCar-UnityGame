@@ -1,0 +1,123 @@
+﻿# Synth603Universal3D
+
+This is a Unity project that uses the Universal Render Pipeline to create a synthwave-style 3D scene.
+
+## Unity Version
+
+This project was created with Unity version **6000.3.5f1**.
+
+## Building the Project
+
+### Building in the Unity Editor
+
+1.  Open the project in the Unity Editor.
+2.  Go to **File > Build Settings...**.
+3.  In the Build Settings window, ensure your desired scenes are added to the "Scenes In Build" list.
+4.  Choose your target platform (e.g., Windows, macOS, Linux).
+5.  Click **Build** and select a folder for the build output.
+
+### Building in JetBrains Rider
+
+1.  Open the project folder in JetBrains Rider.
+2.  Let Rider sync the project and discover the Unity tests.
+3.  Go to **Run > Run 'Unity Editor'**. This will open the project in the Unity Editor.
+4.  Follow the steps for "Building in the Unity Editor" above.
+
+Alternatively, you can use the [Unity plugin for Rider](https://www.jetbrains.com/help/rider/Unity.html) to trigger builds from within the IDE, but the most straightforward method is to use the Unity Editor's build process.
+
+## Claude + MCP-Unity Setup
+
+This project is configured to be used with an AI assistant like Claude, through the [MCP-Unity](https://github.com/CoderGamester/mcp-unity) tool. This allows the AI to interact with the Unity Editor.
+
+You can find a list of ready-to-use prompts for creating this game in the [PROMPTS.md](PROMPTS.md) file.
+
+### Installation and Configuration
+
+##### Install Unity MCP Server package via Unity Package Manager
+1. Open the Unity Package Manager (Window > Package Manager)
+2. Click the "+" button in the top-left corner
+3. Select "Add package from git URL..."
+4. Enter: 
+	```
+	https://github.com/CoderGamester/mcp-unity.git
+	```
+5. Click "Add"
+
+
+##### Configure using Unity Editor
+1. Open the Unity Editor
+2. Navigate to Tools > MCP Unity > Server Window
+3. Click on the "Configure" button for your AI LLM client as shown in the image below
+4. Confirm the configuration installation with the given popup
+
+##### Configure Manually
+
+mcp json
+```json
+{
+   "mcpServers": {
+       "mcp-unity": {
+          "command": "node",
+          "args": [
+             "ABSOLUTE/PATH/TO/mcp-unity/Server~/build/index.js"
+          ]
+       }
+   }
+}
+```
+
+
+#### Start Unity Editor MCP Server
+
+1. Open the Unity Editor
+2. Navigate to Tools > MCP Unity > Server Window
+3. Click "Start Server" to start the WebSocket server
+4. Open your AI Coding IDE (e.g. Cursor, Windsurf, Claude Code, Codex CLI, GitHub Copilot, Google Antigravity, etc.) and start executing Unity tools
+5. Adding to Claude Code
+```
+claude mcp add --transport stdio mcp-unity -- node "D:/Development/projekty-IT/Synth603Universal3D/Library/PackageCache/com.gamelovers.mcp-unity@bdee0cb5accd/Server~/build/index.js" --env UNITY_PORT=17778
+```
+6. Adding to other clients:
+```json
+{
+  "mcpServers": {
+    "mcp-unity": {
+      "command": "node",
+      "args": [
+        "D:/Development/projekty-IT/Synth603Universal3D/Library/PackageCache/com.gamelovers.mcp-unity@bdee0cb5accd/Server~/build/index.js"
+      ],
+      "env": { 
+	      "UNITY_PORT": "17778" 
+		}
+    }
+  }
+}
+```
+
+**Note:** The `env` with the port number should only be added if you have edited the port from the default of `8090`.
+
+7. You can try to use MCP Unity tool window to add them automatically.
+
+8. The MCP Unity tool window should list the connected client after configuring it. If no client is listed, the connection is not working (check your port settings).
+
+## Git Configuration
+
+When working with a Unity project in Git, it's important to commit the correct files and ignore the ones that are generated locally.
+
+### Files and Folders to Commit to Git:
+
+*   `Assets/` - This folder contains all of your game's assets, such as scripts, models, textures, and scenes.
+*   `Packages/` - This folder contains the `manifest.json` and `packages-lock.json` files, which define the packages used in your project.
+*   `ProjectSettings/` - This folder contains all of your project's settings, such as physics, tags and layers, and build settings.
+*   `.gitignore` - This file tells Git which files and folders to ignore.
+*   `.meta` files - These files are crucial as they store metadata and references for your assets. They are located alongside your assets in the `Assets` folder.
+
+### Files and Folders to Ignore (and not commit):
+
+*   `Library/` - This folder is a local cache of imported assets and other temporary files. It is generated locally and can be very large.
+*   `Temp/` - This folder contains temporary files used by Unity during the editor session.
+*   `Obj/` - This folder is created when building the project and contains intermediate files.
+*   `Build/` and `Builds/` - These folders contain the output of your game builds.
+*   `Logs/` - This folder contains log files from Unity.
+*   `UserSettings/` - This folder stores your personal editor layout and preferences.
+*   `*.csproj`, `*.sln` - These are C# project files generated by Unity for your code editor. They are specific to your local machine.

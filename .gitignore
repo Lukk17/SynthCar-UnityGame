@@ -21,6 +21,7 @@
 .vscode/
 .idea/
 *.sln
+*.slnx
 *.suo
 *.csproj
 *.user
