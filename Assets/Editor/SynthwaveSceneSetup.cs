@@ -970,4 +970,83 @@ public class SynthwaveSceneSetup
         var existing = GameObject.Find(name);
         if (existing != null) Object.DestroyImmediate(existing);
     }
+
+    [MenuItem("Synthwave/Setup Palm Trees")]
+    public static void SetupPalmTrees()
+    {
+        EnsureFolderExists("Assets/Materials");
+        EnsureFolderExists("Assets/Materials/Synthwave");
+
+        // Create silhouette material - dark purple/black for synthwave aesthetic
+        Material silhouetteMat = CreateOrUpdateMaterial("Assets/Materials/Synthwave/PalmSilhouette.mat", "Synthwave/UnlitGlow", mat =>
+        {
+            mat.SetColor("_Color", new Color(0.02f, 0.01f, 0.03f, 1f));
+            mat.SetFloat("_EmissionIntensity", 1f);
+        });
+
+        // Load palm prefabs - only specific variants
+        string[] prefabNames = new string[]
+        {
+            "Coconut_Palm_Tree01",
+            "Coconut_Palm_Tree03",
+            "Coconut_Palm_Tree08",
+            "Coconut_Palm_Tree09",
+            "Coconut_Palm_Tree10",
+            "Coconut_Palm_Tree11"
+        };
+
+        GameObject[] palmPrefabs = new GameObject[prefabNames.Length];
+        for (int i = 0; i < prefabNames.Length; i++)
+        {
+            string path = $"Assets/Coconut Palm Tree Pack/Prefabs/{prefabNames[i]}.prefab";
+            palmPrefabs[i] = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (palmPrefabs[i] == null)
+            {
+                Debug.LogError($"SetupPalmTrees: Could not load prefab at {path}");
+                return;
+            }
+        }
+
+        // Find or create PalmManager GameObject
+        GameObject palmManager = GameObject.Find("PalmManager");
+        if (palmManager == null)
+        {
+            palmManager = new GameObject("PalmManager");
+        }
+
+        // Add or get PalmManager component
+        PalmManager manager = palmManager.GetComponent<PalmManager>();
+        if (manager == null)
+        {
+            manager = palmManager.AddComponent<PalmManager>();
+        }
+
+        // Configure via SerializedObject to set private serialized fields
+        SerializedObject so = new SerializedObject(manager);
+        so.FindProperty("silhouetteMaterial").objectReferenceValue = silhouetteMat;
+
+        SerializedProperty prefabsArray = so.FindProperty("palmPrefabs");
+        prefabsArray.arraySize = palmPrefabs.Length;
+        for (int i = 0; i < palmPrefabs.Length; i++)
+        {
+            prefabsArray.GetArrayElementAtIndex(i).objectReferenceValue = palmPrefabs[i];
+        }
+
+        // Set positioning
+        so.FindProperty("leftRowX").floatValue = -25f;
+        so.FindProperty("rightRowX").floatValue = 25f;
+        so.FindProperty("treeSpacing").floatValue = 10f;
+        so.FindProperty("sectionLength").floatValue = 200f;
+        so.FindProperty("sectionsAhead").intValue = 5;
+        so.FindProperty("sectionsBehind").intValue = 1;
+        so.FindProperty("minHeight").floatValue = 15f;
+        so.FindProperty("maxHeight").floatValue = 25f;
+
+        so.ApplyModifiedProperties();
+
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(
+            UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
+
+        Debug.Log("Palm Trees setup complete! 6 prefab variants loaded, positioned at X=±25m.");
+    }
 }
